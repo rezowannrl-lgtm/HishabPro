@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hishab Pro</title>
+<style>
+:root{--green:#087f5b;--bg:#f4f7f6;--ink:#172b25;--muted:#718078;--line:#e5ece8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+header{background:var(--green);color:white;padding:20px 18px 24px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:800}.lang{border:1px solid #ffffff88;background:#ffffff20;color:white;border-radius:20px;padding:7px 12px}
+main{padding:15px;max-width:650px;margin:auto}.balance{background:white;margin-top:-5px;border-radius:16px;padding:17px;box-shadow:0 5px 20px #163b2b10}
+.small{color:var(--muted);font-size:13px}.amount{font-size:29px;font-weight:800;margin:5px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.stat{padding:13px;border-radius:12px;background:#f5faf7}.stat b{display:block;font-size:18px;margin-top:5px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.action{background:white;border:1px solid var(--line);border-radius:13px;padding:13px 5px;text-align:center;font-weight:650;color:var(--ink)}.action span{display:block;font-size:22px;margin-bottom:5px}
+.card{background:white;border-radius:15px;padding:15px;margin:12px 0}.section{display:flex;justify-content:space-between;align-items:center;font-weight:750;margin-bottom:10px}
+input,select{width:100%;padding:12px;border:1px solid #dce6e0;border-radius:10px;font:inherit;margin:5px 0 10px;background:white}
+button.primary{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 15px;font:inherit;font-weight:700;width:100%}
+button.secondary{background:#eaf5ef;color:var(--green);border:0;border-radius:9px;padding:8px 11px;font:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}.entry{padding:11px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.pos{color:#087f5b;font-weight:700}.neg{color:#c24136;font-weight:700}.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}.tab{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#e7efea;color:#315247}.tab.active{background:var(--green);color:white}
+.hidden{display:none}.empty{text-align:center;color:var(--muted);padding:20px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+</style></head><body>
+<header><div class="top"><div><div class="brand">Hishab Pro</div><div id="tagline">আপনার ব্যবসার সহজ হিসাব</div></div><button class="lang" onclick="toggleLang()">বাংলা / EN</button></div></header>
+<main>
+<div class="balance">
+ <div class="small" id="netLabel">বর্তমান ব্যালেন্স</div><div class="amount" id="balance">৳০</div>
+ <div class="stats">
+  <div class="stat"><div class="small" id="salesLabel">মোট বিক্রি</div><b class="pos" id="sales">৳০</b></div>
+  <div class="stat"><div class="small" id="expenseLabel">মোট খরচ</div><b class="neg" id="expenses">৳০</b></div>
+ </div>
+</div>
+<div class="actions">
+ <button class="action" onclick="openForm('sale')"><span>🛍️</span><i data-bn="বিক্রি" data-en="Sale">বিক্রি</i></button>
+ <button class="action" onclick="openForm('expense')"><span>💸</span><i data-bn="খরচ" data-en="Expense">খরচ</i></button>
+ <button class="action" onclick="openForm('due')"><span>👥</span><i data-bn="বাকি" data-en="Due">বাকি</i></button>
+</div>
+<div class="tabs">
+ <button class="tab active" onclick="showTab('home',this)" data-bn="সব হিসাব" data-en="Overview">সব হিসাব</button>
+ <button class="tab" onclick="showTab('customers',this)" data-bn="কাস্টমার বাকি" data-en="Customer dues">কাস্টমার বাকি</button>
+ <button class="tab" onclick="showTab('stock',this)" data-bn="পণ্য" data-en="Products">পণ্য</button>
+ <button class="tab" onclick="showTab('report',this)" data-bn="রিপোর্ট" data-en="Reports">রিপোর্ট</button>
+ <button class="tab" onclick="showTab('backup',this)" data-bn="ব্যাকআপ" data-en="Backup">ব্যাকআপ</button>
+</div>
+<section id="home">
+ <div class="card" id="formCard" style="display:none">
+  <div class="section"><span id="formTitle">নতুন হিসাব</span><button class="secondary" onclick="closeForm()">✕</button></div>
+  <label class="small" id="nameLabel">বিবরণ</label><input id="desc" placeholder="যেমন: পণ্য বিক্রি">
+  <div class="row"><div><label class="small" id="amountLabel">টাকার পরিমাণ</label><input id="amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><div><label class="small" id="personLabel">নাম (ঐচ্ছিক)</label><input id="person" placeholder="কাস্টমার"></div></div>
+  <button class="primary" onclick="saveEntry()" id="saveBtn">হিসাব সংরক্ষণ</button>
+ </div>
+ <div class="card"><div class="section"><span id="recentTitle">সাম্প্রতিক হিসাব</span><button class="secondary" onclick="exportData()" id="exportBtn">ব্যাকআপ</button></div><div id="entries" class="empty">এখনো কোনো হিসাব যোগ করা হয়নি</div></div>
+</section>
+<section id="customers" class="hidden">
+ <div class="card">
+  <div class="section"><span id="customerTitle">কাস্টমারভিত্তিক বাকি</span></div>
+  <div class="stats">
+   <div class="stat"><div class="small" id="customerDueLabel">মোট পাওনা</div><b class="neg" id="customerDueTotal">৳০</b></div>
+   <div class="stat"><div class="small" id="customerCountLabel">বাকি আছে এমন কাস্টমার</div><b id="customerCount">০</b></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+   <button class="primary" onclick="openForm('due')" id="newDueBtn">নতুন বাকি</button>
+   <button class="primary" onclick="openForm('payment')" id="receivePaymentBtn">জমা নিন</button>
+  </div>
+  <div id="customerList" style="margin-top:12px"></div>
+ </div>
+</section>
+<section id="stock" class="hidden">
+ <div class="card"><div class="section"><span id="stockTitle">পণ্য তালিকা</span></div>
+ <input id="productName" placeholder="পণ্যের নাম"><div class="row"><input id="productQty" type="number" min="0" placeholder="পরিমাণ"><input id="productPrice" type="number" min="0" placeholder="দাম"></div>
+ <button class="primary" onclick="addProduct()" id="addProductBtn">পণ্য যোগ করুন</button><div id="products"></div></div>
+</section>
+<section id="report" class="hidden">
+ <div class="card"><div class="section"><span id="reportTitle">ব্যবসার সারাংশ</span></div><div class="entry"><span id="rSales">মোট বিক্রি</span><b id="rSalesV">৳০</b></div><div class="entry"><span id="rExpense">মোট খরচ</span><b id="rExpenseV">৳০</b></div><div class="entry"><span id="rDue">মোট বাকি</span><b id="rDueV">৳০</b></div><div class="entry"><span id="rProfit">নিট (বিক্রি - খরচ)</span><b id="rProfitV">৳০</b></div></div>
+ <div class="card"><button class="primary" onclick="exportData()" id="backupBtn">ডেটা ব্যাকআপ ডাউনলোড</button><button class="secondary" style="width:100%;margin-top:9px" onclick="clearAll()" id="clearBtn">সব ডেটা মুছুন</button></div>
+</section>
+<section id="backup" class="hidden">
+ <div class="card">
+  <div class="section"><span id="backupTitle">ব্যাকআপ ও রিস্টোর</span></div>
+  <p class="small" id="backupHelp">আপনার হিসাব JSON ফাইলে সংরক্ষণ করুন। ফাইলটি Google Drive-এ আপলোড করলে ফোন হারালেও বা অ্যাপ মুছে গেলেও পরে ফিরিয়ে আনতে পারবেন।</p>
+  <button class="primary" onclick="exportData()" id="downloadBackupBtn">ব্যাকআপ ফাইল তৈরি করুন</button>
+  <div style="height:9px"></div>
+  <button class="primary" onclick="enableAutoBackup()" id="autoBackupBtn">প্রতিদিনের অটো ব্যাকআপ চালু করুন</button>
+  <p class="small" id="autoBackupHelp">একটি Google Drive ফোল্ডার বা অন্য নিরাপদ ফোল্ডার বেছে নিন। Android প্রতিদিন ব্যাকআপ আপডেট করার চেষ্টা করবে।</p>
+  <div style="height:9px"></div>
+  <label class="small" id="restoreLabel">আগের ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন</label>
+  <input type="file" id="restoreFile" accept=".json,application/json">
+  <button class="primary" onclick="restoreData()" id="restoreBtn">ব্যাকআপ রিস্টোর করুন</button>
+  <p class="small" id="backupWarning">গুরুত্বপূর্ণ: ব্যাকআপ ফাইল নিরাপদ জায়গায় রাখুন। রিস্টোর করলে বর্তমান ডেটা প্রতিস্থাপিত হবে।</p>
+ </div>
+ <div class="card">
+  <div class="section"><span id="moreToolsTitle">আরও ব্যবসায়িক টুল</span></div>
+  <div class="entry"><span id="tool1">দৈনিক বিক্রি ও খরচের সারাংশ</span><b>✓</b></div>
+  <div class="entry"><span id="tool2">কাস্টমারভিত্তিক বাকি ও জমা</span><b>✓</b></div>
+  <div class="entry"><span id="tool3">পণ্য ও স্টক তালিকা</span><b>✓</b></div>
+  <div class="entry"><span id="tool4">JSON ব্যাকআপ ও রিস্টোর</span><b>✓</b></div>
+ </div>
+</section>
+<div class="foot">Hishab Pro • Offline-first • ডেটা এই ফোনেই সংরক্ষিত</div>
+</main>
+<script>
+let lang='bn', mode='sale', data=JSON.parse(localStorage.getItem('hp_data')||'{"entries":[],"products":[]}');
+const T={
+ bn:{tagline:'আপনার ব্যবসার সহজ হিসাব',net:'বর্তমান ব্যালেন্স',sales:'মোট বিক্রি',expense:'মোট খরচ',empty:'এখনো কোনো হিসাব যোগ করা হয়নি',form:{sale:'নতুন বিক্রি',expense:'নতুন খরচ',due:'নতুন বাকি',payment:'কাস্টমারের জমা'},desc:'বিবরণ',amount:'টাকার পরিমাণ',person:'নাম (ঐচ্ছিক)',save:'হিসাব সংরক্ষণ',recent:'সাম্প্রতিক হিসাব',backup:'ব্যাকআপ',stock:'পণ্য তালিকা',add:'পণ্য যোগ করুন',report:'ব্যবসার সারাংশ',due:'মোট বাকি',profit:'নিট (বিক্রি - খরচ)',confirm:'সব হিসাব ও পণ্য মুছে ফেলবেন?',required:'বিবরণ ও সঠিক টাকার পরিমাণ দিন',product:'পণ্যের নাম',qty:'পরিমাণ',price:'দাম',added:'পণ্য যোগ হয়েছে',saleTab:'বিক্রি',expenseTab:'খরচ',dueTab:'বাকি',payment:'নতুন জমা',customer:'কাস্টমার',customerTitle:'কাস্টমারভিত্তিক বাকি',customerDue:'মোট পাওনা',customerCount:'বাকি আছে এমন কাস্টমার',newDue:'নতুন বাকি',receive:'জমা নিন',noCustomers:'এখনো কোনো কাস্টমারের বাকি নেই',paid:'জমা',outstanding:'বাকি'},
+ en:{tagline:'Simple accounting for your business',net:'Current balance',sales:'Total sales',expense:'Total expenses',empty:'No entries yet',form:{sale:'New sale',expense:'New expense',due:'New due',payment:'Customer payment'},desc:'Description',amount:'Amount',person:'Name (optional)',save:'Save entry',recent:'Recent entries',backup:'Backup',stock:'Products',add:'Add product',report:'Business summary',due:'Total due',profit:'Net (sales - expenses)',confirm:'Delete all entries and products?',required:'Enter a description and valid amount',product:'Product name',qty:'Quantity',price:'Price',added:'Product added',saleTab:'Sale',expenseTab:'Expense',dueTab:'Due',payment:'Record payment',customer:'Customer',customerTitle:'Customer-wise dues',customerDue:'Total receivable',customerCount:'Customers with balance',newDue:'Add due',receive:'Receive payment',noCustomers:'No customer dues yet',paid:'Paid',outstanding:'Outstanding'}
+};
+function tr(k){return T[lang][k]}
+function money(n){return '৳'+Number(n||0).toLocaleString(lang==='bn'?'bn-BD':'en-US',{maximumFractionDigits:2})}
+function persist(){localStorage.setItem('hp_data',JSON.stringify(data));if(window.HishabAndroid&&window.HishabAndroid.saveSnapshot){window.HishabAndroid.saveSnapshot(JSON.stringify(data))}render()}
+function totals(){let sales=data.entries.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0), expenses=data.entries.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0), due=data.entries.filter(x=>x.type==='due').reduce((a,x)=>a+x.amount,0)-data.entries.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0);return {sales,expenses,due:Math.max(0,due),profit:sales-expenses,balance:sales-expenses}}
+function render(){
+ let t=totals();document.getElementById('balance').textContent=money(t.balance);document.getElementById('sales').textContent=money(t.sales);document.getElementById('expenses').textContent=money(t.expenses);
+ document.getElementById('rSalesV').textContent=money(t.sales);document.getElementById('rExpenseV').textContent=money(t.expenses);document.getElementById('rDueV').textContent=money(t.due);document.getElementById('rProfitV').textContent=money(t.profit);
+ let e=document.getElementById('entries');e.innerHTML='';if(!data.entries.length)e.className='empty',e.textContent=tr('empty');else{e.className='';[...data.entries].reverse().forEach(x=>{let d=document.createElement('div');d.className='entry';let label=x.desc+(x.person?' • '+x.person:'');d.innerHTML='<span></span><b></b>';d.children[0].textContent=label;d.children[1].textContent=(x.type==='expense'?'-':'+')+money(x.amount);d.children[1].className=x.type==='expense'?'neg':'pos';e.appendChild(d)})}
+ let p=document.getElementById('products');p.innerHTML='';data.products.forEach((x,i)=>{let d=document.createElement('div');d.className='entry';let a=document.createElement('span'),b=document.createElement('b');a.textContent=x.name+' • '+x.qty;b.textContent=money(x.price);d.append(a,b);p.appendChild(d)})
+ let customers={};data.entries.filter(x=>x.type==='due'||x.type==='payment').forEach(x=>{let n=(x.person||'').trim();if(!n)n=(lang==='bn'?'নামহীন কাস্টমার':'Unnamed customer');if(!customers[n])customers[n]=0;customers[n]+=(x.type==='due'?x.amount:-x.amount)});
+ let list=document.getElementById('customerList');if(list){list.innerHTML='';let active=Object.entries(customers).filter(([n,v])=>v>0.009);document.getElementById('customerDueTotal').textContent=money(Math.max(0,active.reduce((a,[n,v])=>a+v,0)));document.getElementById('customerCount').textContent=active.length.toLocaleString(lang==='bn'?'bn-BD':'en-US');if(!active.length){list.className='empty';list.textContent=tr('noCustomers')}else{list.className='';active.sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{let d=document.createElement('div');d.className='entry';let a=document.createElement('span'),b=document.createElement('b');a.textContent=n;b.textContent=money(v);b.className='neg';d.append(a,b);list.appendChild(d)})}}
+}
+function openForm(m){mode=m;document.getElementById('formCard').style.display='block';document.getElementById('formTitle').textContent=tr('form')[m];document.getElementById('desc').value='';document.getElementById('amt').value='';document.getElementById('person').value='';document.getElementById('desc').focus()}
+function closeForm(){document.getElementById('formCard').style.display='none'}
+function saveEntry(){let desc=document.getElementById('desc').value.trim(),amount=Number(document.getElementById('amt').value),person=document.getElementById('person').value.trim();if(!desc||!Number.isFinite(amount)||amount<=0||((mode==='due'||mode==='payment')&&!person)){alert(tr('required'));return}if(mode==='payment'){let owed=data.entries.filter(x=>(x.type==='due'||x.type==='payment')&&x.person===person).reduce((a,x)=>a+(x.type==='due'?x.amount:-x.amount),0);if(amount>owed+0.0001){alert(lang==='bn'?'জমার পরিমাণ কাস্টমারের মোট বাকি থেকে বেশি হতে পারবে না':'Payment cannot exceed this customer\'s outstanding due');return}}data.entries.push({type:mode,desc,amount,person,date:new Date().toISOString()});persist();closeForm()}
+function showTab(tab,btn){['home','customers','stock','report','backup'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+function addProduct(){let name=document.getElementById('productName').value.trim(),qty=Number(document.getElementById('productQty').value),price=Number(document.getElementById('productPrice').value);if(!name||qty<0||price<0){alert(tr('required'));return}data.products.push({name,qty,price});document.getElementById('productName').value='';document.getElementById('productQty').value='';document.getElementById('productPrice').value='';persist();alert(tr('added'))}
+function enableAutoBackup(){if(window.HishabAndroid&&window.HishabAndroid.chooseAutomaticBackupFolder){window.HishabAndroid.chooseAutomaticBackupFolder()}else{alert(lang==='bn'?'অটো ব্যাকআপ চালু করতে Android অ্যাপ ব্যবহার করুন':'Use the Android app to enable automatic backup')}}
+function exportData(){let payload={app:'Hishab Pro',version:2,exportedAt:new Date().toISOString(),data:data};let json=JSON.stringify(payload,null,2);if(window.HishabAndroid&&window.HishabAndroid.saveBackup){window.HishabAndroid.saveBackup(json);return}let blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hishab-pro-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function restoreData(){let f=document.getElementById('restoreFile').files[0];if(!f){alert(lang==='bn'?'আগে একটি ব্যাকআপ ফাইল নির্বাচন করুন':'Choose a backup file first');return}let reader=new FileReader();reader.onload=()=>{try{let raw=JSON.parse(reader.result),candidate=raw.data||raw;if(!candidate||!Array.isArray(candidate.entries)||!Array.isArray(candidate.products))throw new Error('invalid');if(!confirm(lang==='bn'?'বর্তমান হিসাবের জায়গায় ব্যাকআপের তথ্য বসবে। চালিয়ে যাবেন?':'This will replace current data. Continue?'))return;data=candidate;persist();alert(lang==='bn'?'ব্যাকআপ সফলভাবে ফিরিয়ে আনা হয়েছে':'Backup restored successfully')}catch(e){alert(lang==='bn'?'ফাইলটি সঠিক Hishab Pro ব্যাকআপ নয়':'This is not a valid Hishab Pro backup')}};reader.readAsText(f)}
+function clearAll(){if(confirm(tr('confirm'))){data={entries:[],products:[]};persist()}}
+function toggleLang(){lang=lang==='bn'?'en':'bn';document.documentElement.lang=lang;let ids={tagline:'tagline',net:'netLabel',sales:'salesLabel',expense:'expenseLabel',desc:'nameLabel',amount:'amountLabel',person:'personLabel',save:'saveBtn',recent:'recentTitle',backup:'exportBtn',stock:'stockTitle',add:'addProductBtn',report:'reportTitle',due:'rDue',profit:'rProfit',rSales:'rSales',rExpense:'rExpense',customerTitle:'customerTitle',customerDue:'customerDueLabel',customerCount:'customerCountLabel'};Object.entries(ids).forEach(([k,id])=>document.getElementById(id).textContent=tr(k));document.querySelectorAll('[data-bn]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('productName').placeholder=tr('product');document.getElementById('productQty').placeholder=tr('qty');document.getElementById('productPrice').placeholder=tr('price');document.getElementById('newDueBtn').textContent=tr('newDue');document.getElementById('receivePaymentBtn').textContent=tr('receive');document.getElementById('person').placeholder=lang==='bn'?'কাস্টমারের নাম':'Customer name';document.getElementById('backupBtn').textContent=lang==='bn'?'ডেটা ব্যাকআপ ডাউনলোড':'Download data backup';document.getElementById('backupTitle').textContent=lang==='bn'?'ব্যাকআপ ও রিস্টোর':'Backup & Restore';document.getElementById('backupHelp').textContent=lang==='bn'?'আপনার হিসাব JSON ফাইলে সংরক্ষণ করুন। ফাইলটি Google Drive-এ আপলোড করলে ফোন হারালেও বা অ্যাপ মুছে গেলেও পরে ফিরিয়ে আনতে পারবেন।':'Save your accounts as a JSON file. Upload it to Google Drive so you can restore it if your phone is lost or the app is uninstalled.';document.getElementById('downloadBackupBtn').textContent=lang==='bn'?'ব্যাকআপ ফাইল তৈরি করুন':'Create backup file';document.getElementById('autoBackupBtn').textContent=lang==='bn'?'প্রতিদিনের অটো ব্যাকআপ চালু করুন':'Enable daily auto backup';document.getElementById('autoBackupHelp').textContent=lang==='bn'?'একটি Google Drive ফোল্ডার বা অন্য নিরাপদ ফোল্ডার বেছে নিন। Android প্রতিদিন ব্যাকআপ আপডেট করার চেষ্টা করবে।':'Choose a Google Drive folder or another safe folder. Android will try to update the backup daily.';document.getElementById('restoreLabel').textContent=lang==='bn'?'আগের ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন':'Restore from an earlier backup file';document.getElementById('restoreBtn').textContent=lang==='bn'?'ব্যাকআপ রিস্টোর করুন':'Restore backup';document.getElementById('backupWarning').textContent=lang==='bn'?'গুরুত্বপূর্ণ: ব্যাকআপ ফাইল নিরাপদ জায়গায় রাখুন। রিস্টোর করলে বর্তমান ডেটা প্রতিস্থাপিত হবে।':'Important: Keep your backup file safe. Restoring replaces current data.';document.getElementById('moreToolsTitle').textContent=lang==='bn'?'আরও ব্যবসায়িক টুল':'More business tools';document.getElementById('clearBtn').textContent=lang==='bn'?'সব ডেটা মুছুন':'Delete all data';render()}
+render();if(window.HishabAndroid&&window.HishabAndroid.saveSnapshot){window.HishabAndroid.saveSnapshot(JSON.stringify(data))}
+</script></body></html>
